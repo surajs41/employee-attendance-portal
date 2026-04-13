@@ -1,0 +1,41 @@
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  username VARCHAR(255) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
+  "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS attendance (
+  id SERIAL PRIMARY KEY,
+  "userId" INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  "attendanceDate" DATE NOT NULL,
+  "checkInTime" TIMESTAMP NULL,
+  "checkOutTime" TIMESTAMP NULL,
+  "totalHours" DECIMAL(5,2) NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'NOT_CHECKED_IN',
+  "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
+  "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW(),
+  CONSTRAINT uniq_attendance_user_date UNIQUE ("userId", "attendanceDate")
+);
+
+CREATE TABLE IF NOT EXISTS leaves (
+  id SERIAL PRIMARY KEY,
+  "userId" INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  "startDate" DATE NOT NULL,
+  "endDate" DATE NOT NULL,
+  "leaveType" VARCHAR(100) NOT NULL,
+  reason TEXT NOT NULL,
+  status VARCHAR(50) NOT NULL DEFAULT 'pending',
+  "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
+  "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO users (username, password, "createdAt", "updatedAt")
+VALUES (
+  'employee1',
+  '$2b$10$heWgIRBkrXWRn0Uzgk1h0OUpdWvi1D5ZYf4r/K2BTHoOS9gbIAlOe',
+  NOW(),
+  NOW()
+)
+ON CONFLICT (username) DO NOTHING;
